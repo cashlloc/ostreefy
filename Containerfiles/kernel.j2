@@ -1,0 +1,15 @@
+FROM {{ os }}:{{ tag }}
+{% if os == "archlinux" %} 
+RUN pacman -Sy linux-lts linux-firmware --noconfirm
+{% if debug %}
+RUN cp /boot/vmlinuz-linux-lts /mnt/vmlinuz
+{% endif %}
+{% elif os == "ubuntu" %}
+RUN apt update && apt install linux-image-generic -y
+RUN KVER="$(readlink -f /boot/vmlinuz | cut -d'-' -f2-)" && \
+	cp /boot/vmlinuz-${KVER} /usr/lib/modules/${KVER}/vmlinuz
+{% if debug %}
+RUN KVER="$(readlink -f /boot/vmlinuz | cut -d'-' -f2-)" && \
+	cp /usr/lib/modules/${KVER}/vmlinuz /mnt/vmlinuz
+{% endif %}
+{% endif %}

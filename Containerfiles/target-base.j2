@@ -1,0 +1,13 @@
+FROM {{ os }}:{{ tag }} as target
+{% if os == "archlinux" %}
+RUN pacman -Suy --noconfirm && pacman -S --noconfirm ostree
+{% elif os == "ubuntu" %}
+RUN apt update && apt install -y ostree systemd
+{% endif %}
+
+{% if skel %}
+COPY skel/ /
+{% endif %}
+RUN usermod --password '{{ rootpw }}' root
+RUN sed -i '/^root:/s|/root|/var/roothome|' /etc/passwd
+

@@ -1,0 +1,7 @@
+*.sfs
+*secrets*
+config.yaml
+*.img
+*venv*
+vmlinuz*
+qemu-debug/*

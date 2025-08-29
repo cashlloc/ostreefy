@@ -1,0 +1,15 @@
+FROM localhost/ostreefy-{{ os }}-target-base:{{ tag }} as target
+
+FROM localhost/ostreefy-{{ os }}-kernel:{{ tag }} as kernel
+
+FROM alpine:latest as builder
+RUN apk update && apk add ostree
+COPY --from=target / /rootfs
+COPY --from=kernel /usr/lib/modules /rootfs/usr/lib/modules
+COPY --from=kernel /usr/lib/firmware /rootfs/usr/lib/firmware
+RUN mv /rootfs/etc /rootfs/usr
+RUN mkdir -p /rootfs/sysroot
+###REPLACE WITH TMPFILES! BUT NOT FOR /var###
+RUN mkdir -p /sysroot/ostree/deploy/{{ os }}/var/roothome
+RUN ostree commit --repo=/sysroot/ostree/repo --tree=dir=/rootfs --branch=base
+RUN OSTREE_SYSROOT=/sysroot ostree admin deploy --os={{ os }} base

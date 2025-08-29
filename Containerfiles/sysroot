@@ -1,0 +1,3 @@
+FROM alpine:latest
+RUN apk update && apk add ostree
+RUN ostree admin init-fs /sysroot

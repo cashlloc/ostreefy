@@ -1,0 +1,14 @@
+debug: true
+####qemu/debug options:####
+#number of cores to use
+qemu_cores: 2
+#amount of ram in mb
+qemu_ram: 2048
+#qemu's sysroot img size in Gb
+qemu_sysimg_size: 10
+#qemu's var img size in Gb
+qemu_varimg_size: 5
+#qemu kernel & initramfs paths to be found under qemu_debug_dir
+qemu_debug_dir: "qemu-debug"
+qemu_kernel: "vmlinuz"
+qemu_initramfs: "initramfs.img"

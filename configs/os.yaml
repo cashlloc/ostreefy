@@ -1,0 +1,4 @@
+#archlinux and ubuntu are now only supported. More to come! 
+os: "ubuntu"
+#if true, will copy what's under Containerfiles/skel on the target image
+skel: true

@@ -1,0 +1,6 @@
+mountpoint_sysroot: "/tmp/ostreefy-sysroot"
+image_name: "ostreefy"
+tag: "latest"
+
+#sudo, doas, run0
+priv: "sudo"
