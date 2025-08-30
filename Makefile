@@ -4,6 +4,7 @@ PRIV=$(shell yq -r '.priv' ${YCONFIG})
 OS=$(shell yq -r '.os' ${YCONFIG})
 TAG=$(shell yq -r '.tag' ${YCONFIG})
 IMAGE_NAME=$(shell yq -r '.image_name' ${YCONFIG})
+MOUNTPOINT_SYSROOT=$(shell yq -r '.mountpoint_sysroot' ${YCONFIG})
 QEMU_SYSIMG_SIZE=$(shell yq -r '.qemu_sysimg_size' ${YCONFIG})
 QEMU_VARIMG_SIZE=$(shell yq -r '.qemu_varimg_size' ${YCONFIG})
 QEMU_KERNEL=$(shell yq -r '.qemu_kernel' ${YCONFIG})
@@ -52,7 +53,7 @@ target-base:
 
 commit-base: 
 	@jinja2 Containerfiles/commit-base.j2 $(YCONFIG) -o Containerfiles/commit-base
-	@$(PRIV) podman build -v $(MOUNTPOINT_SYSROOT):/sysroot -t $(IMAGE_NAME)-commit-base:$(TAG) -f Containerfiles/commit-base
+	@$(PRIV) podman build -v $(MOUNTPOINT_SYSROOT):/sysroot:rw,Z -t $(IMAGE_NAME)-commit-base:$(TAG) -f Containerfiles/commit-base
 	@rm Containerfiles/commit-base
 
 run-base: 
@@ -60,7 +61,7 @@ run-base:
 
 commit-base-nocache: 
 	@jinja2 Containerfiles/commit-base.j2 $(YCONFIG) -o Containerfiles/commit-base
-	@$(PRIV) podman build --no-cache -v $(MOUNTPOINT_SYSROOT):/sysroot -t $(IMAGE_NAME)-commit-base:$(TAG) -f Containerfiles/commit-base
+	@$(PRIV) podman build --no-cache -v $(MOUNTPOINT_SYSROOT):/sysroot:rw,Z -t $(IMAGE_NAME)-commit-base:$(TAG) -f Containerfiles/commit-base
 	@rm Containerfiles/commit-base
 
 initramfs:
@@ -68,13 +69,13 @@ initramfs:
 
 kernel:
 	@jinja2 Containerfiles/kernel.j2 $(YCONFIG) -o Containerfiles/kernel
-	@$(PRIV) podman build -v $(PWD)/$(QEMU_DEBUG_DIR):/mnt -t $(IMAGE_NAME)-kernel:$(TAG) -f Containerfiles/kernel
+	@$(PRIV) podman build -v $(PWD)/$(QEMU_DEBUG_DIR):/mnt:rw,Z -t $(IMAGE_NAME)-$(OS)-kernel:$(TAG) -f Containerfiles/kernel
 	@rm Containerfiles/kernel
 
 run:
 	@$(PRIV) qemu-system-x86_64 --enable-kvm -smp $(QEMU_CORES) -m $(QEMU_RAM) \
 		-kernel $(QEMU_DEBUG_DIR)/$(QEMU_KERNEL)  -initrd $(QEMU_DEBUG_DIR)/$(QEMU_INITRAMFS) \
-		-append "os=$(OS) checksum=39b871cb58d1e80b9a49913ee095a8548752a8aa8f2f0cb569a251dbf047859c root=UUID=e259c4cf-f0ca-4a78-a700-92c78108037a id=0" \
+		-append "os=$(OS) checksum=25a7e1e7bb5e4430642499e1fb75c302b4cbc66603f572206d06e7b83dba53a3 root=UUID=71177dd4-9db1-4baf-88a7-5cacf122d8ff id=0" \
 		-hda sysroot.img -hdb var.img
 
 run-nographic:
