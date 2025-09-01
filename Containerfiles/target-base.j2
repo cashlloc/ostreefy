@@ -3,6 +3,9 @@ FROM {{ os }}:{{ tag }} as target
 RUN pacman -Suy --noconfirm && pacman -S --noconfirm ostree
 {% elif os == "ubuntu" %}
 RUN apt update && apt install -y ostree systemd
+{% if pkgs %}
+RUN apt install -y {% for pkg in pkgs %}{{ pkg }} {% endfor -%}
+{% endif %}
 {% endif %}
 
 {% if skel %}

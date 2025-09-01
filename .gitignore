@@ -5,4 +5,5 @@ config.yaml
 *venv*
 vmlinuz*
 qemu-debug/*
-ISO/
+cd-root/
+*.iso
